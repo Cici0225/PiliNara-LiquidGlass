@@ -595,7 +595,7 @@ private final class GlassControlView: UIView, UIGestureRecognizerDelegate {
     if #available(iOS 26.0, *) {
       // Describe the shape to the glass renderer instead of masking the final
       // effect. Its refraction and highlight must follow the same contour.
-      material.cornerConfiguration = isNavigation ? .capsule() : .capsule(maximumRadius: radius)
+      material.cornerConfiguration = isNavigation ? .capsule() : .capsule()
       material.clipsToBounds = false
       lens.cornerConfiguration = .capsule()
       lens.clipsToBounds = false
