@@ -23,6 +23,7 @@ import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/models/common/sponsor_block/action_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/post_segment_model.dart';
 import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
+import 'package:PiliPlus/models/common/frame_interpolation_type.dart';
 import 'package:PiliPlus/models/common/super_resolution_type.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/video/play/url.dart';
@@ -607,6 +608,49 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         },
       ),
 
+      /// 补帧
+      BottomControlType.frameInterpolation => Obx(
+        () {
+          final type = plPlayerController.frameInterpolationType.value;
+          return StaticPopupMenuButton<FrameInterpolationType>(
+            tooltip: '补帧',
+            requestFocus: false,
+            initialValue: type,
+            color: Colors.black.withValues(alpha: 0.8),
+            menuPadding: EdgeInsets.zero,
+            menuItemOuterPadding: EdgeInsets.zero,
+            menuItemStateLayerColor: Colors.white,
+            itemBuilder: (context) {
+              return FrameInterpolationType.values
+                  .map(
+                    (type) => PopupMenuItem<FrameInterpolationType>(
+                      height: 35,
+                      padding: const EdgeInsets.only(left: 30),
+                      value: type,
+                      onTap: () =>
+                          plPlayerController.setFrameInterpolation(type),
+                      child: Text(
+                        type.label,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                type.enabled ? type.label : '补帧',
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+              ),
+            ),
+          );
+        },
+      ),
+
       /// 分段信息
       BottomControlType.viewPoints => Obx(
         () {
@@ -1039,6 +1083,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       if (plPlayerController.showViewPoints) .viewPoints,
       if (plPlayerController.showDmChart) .dmChart,
       if (plPlayerController.isAnim) .superResolution,
+      .frameInterpolation,
       if (isNotFileSource && anySeason) .episode,
       if (flag) .fit,
       if (isNotFileSource) .aiTranslate,

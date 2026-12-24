@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:PiliPlus/common/widgets/liquid_glass/glass_scroll_chrome.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/grpc/dyn.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -32,6 +33,11 @@ class MainController extends GetxController
   final AccountService accountService = Get.find<AccountService>();
 
   List<NavigationBarType> navigationBars = <NavigationBarType>[];
+
+  /// Per-destination glass chrome state (bottom-bar collapse on scroll).
+  final scrollChrome = {
+    for (final type in NavigationBarType.values) type: GlassScrollController(),
+  };
 
   RxDouble? barOffset;
   RxBool? showBottomBar;
@@ -232,7 +238,8 @@ class MainController extends GetxController
         (GStorage.setting.get(SettingBoxKey.navBarSort) as List?)?.fromCast();
     late final List<NavigationBarType> navigationBars;
     if (navBarSort == null || navBarSort.isEmpty) {
-      navigationBars = NavigationBarType.values;
+      navigationBars =
+          NavigationBarType.values.where((e) => e.defaultVisible).toList();
     } else {
       navigationBars = navBarSort
           .map(NavigationBarType.values.elementAt)
@@ -334,6 +341,8 @@ class MainController extends GetxController
             case NavigationBarType.mine:
               Get.putOrFind(MineController.new).onRefresh();
               break;
+            default:
+              break;
           }
         },
       );
@@ -347,6 +356,8 @@ class MainController extends GetxController
           break;
         case NavigationBarType.mine:
           Get.putOrFind(MineController.new).toTopOrRefresh();
+          break;
+        default:
           break;
       }
     }
@@ -363,6 +374,8 @@ class MainController extends GetxController
         break;
       case NavigationBarType.mine:
         Get.putOrFind(MineController.new).toTopAndRefresh();
+        break;
+      default:
         break;
     }
   }
@@ -385,6 +398,9 @@ class MainController extends GetxController
 
   @override
   void onClose() {
+    for (final chrome in scrollChrome.values) {
+      chrome.dispose();
+    }
     barOffset?.close();
     controller.dispose();
     super.onClose();

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
+import 'package:PiliPlus/common/widgets/liquid_glass/glass_navigation_bar.dart';
+import 'package:PiliPlus/common/widgets/liquid_glass/glass_platform.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
@@ -154,10 +156,58 @@ class _MainAppState extends PopScopeState<MainApp>
     }
   }
 
+  List<GlassDestination> get _iosDestinations => [
+    for (final type in _mainController.navigationBars)
+      GlassDestination(
+        label: type.label,
+        symbol: switch (type) {
+          .home => 'house',
+          .dynamics => 'rectangle.stack',
+          .mine => 'person.crop.circle',
+          .history => 'clock.arrow.circlepath',
+          .subscription => 'tv',
+          .later => 'clock',
+          .fav => 'star',
+          .setting => 'gearshape',
+        },
+        icon: type.icon,
+        selectedIcon: type.selectIcon,
+        badge:
+            type == NavigationBarType.dynamics &&
+                _mainController.dynamicBadgeMode != .hidden &&
+                _mainController.dynCount.value > 0
+            ? _mainController.dynamicBadgeMode == .number
+                  ? (_mainController.dynCount.value > 99
+                        ? '99+'
+                        : '${_mainController.dynCount.value}')
+                  : ''
+            : null,
+      ),
+  ];
+
   Widget? get _bottomNav {
     Widget? bottomNav;
     if (_mainController.navigationBars.length > 1) {
-      if (_mainController.floatingNavBar) {
+      if (GlassCapabilities.isIOS) {
+        // Liquid-glass bottom bar: on scroll the middle destinations
+        // collapse into the first, first/last become circular capsules,
+        // tapping while collapsed only expands (handled in the widget).
+        bottomNav = Obx(() {
+          final index = _mainController.selectedIndex.value;
+          final chrome =
+              _mainController.scrollChrome[_mainController
+                  .navigationBars[index]]!;
+          return ListenableBuilder(
+            listenable: chrome.compactChanges,
+            builder: (context, _) => GlassNavigationBar(
+              selectedIndex: index,
+              onSelected: _mainController.setIndex,
+              destinations: _iosDestinations,
+              compact: chrome.compact,
+            ),
+          );
+        });
+      } else if (_mainController.floatingNavBar) {
         bottomNav = Obx(
           () => FloatingNavigationBar(
             onDestinationSelected: _mainController.setIndex,
@@ -212,7 +262,7 @@ class _MainAppState extends PopScopeState<MainApp>
         );
       }
 
-      if (_mainController.hideBottomBar) {
+      if (_mainController.hideBottomBar && !GlassCapabilities.isIOS) {
         if (_mainController.barOffset case final barOffset?) {
           return Obx(
             () => FractionalTranslation(
@@ -368,7 +418,23 @@ class _MainAppState extends PopScopeState<MainApp>
     final mainLayout = MainLayout(
       sideBar: sideBar,
       bottomNav: bottomNav,
-      body: Padding(padding: padding, child: child),
+      body: Padding(
+        padding: padding,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification.metrics.axis == Axis.vertical) {
+              final bars = _mainController.navigationBars;
+              if (bars.isNotEmpty) {
+                _mainController
+                    .scrollChrome[bars[_mainController.selectedIndex.value]]
+                    ?.update(notification.metrics.pixels);
+              }
+            }
+            return false;
+          },
+          child: child,
+        ),
+      ),
     );
     child = Material(
       child: Pref.enableGradientBg

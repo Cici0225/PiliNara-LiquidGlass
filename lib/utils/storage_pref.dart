@@ -6,6 +6,7 @@ import 'package:PiliPlus/common/widgets/gesture/horizontal_drag_gesture_recogniz
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/models/common/bar_hide_type.dart';
+import 'package:PiliPlus/models/common/frame_interpolation_type.dart';
 import 'package:PiliPlus/models/common/danmaku/danmaku_font_sync_mode.dart';
 import 'package:PiliPlus/models/common/dm_chart_source.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
@@ -885,6 +886,15 @@ abstract final class Pref {
       superResolutionType = SuperResolutionType.values.elementAtOrNull(index);
     }
     return superResolutionType ?? SuperResolutionType.disable;
+  }
+
+  static FrameInterpolationType get frameInterpolationType {
+    FrameInterpolationType? type;
+    final index = _setting.get(SettingBoxKey.frameInterpolationType);
+    if (index != null) {
+      type = FrameInterpolationType.values.elementAtOrNull(index);
+    }
+    return type ?? FrameInterpolationType.disable;
   }
 
   static bool get preInitPlayer =>

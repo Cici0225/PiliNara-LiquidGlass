@@ -239,9 +239,9 @@ dependency_overrides:
       ref: native
   media_kit_video:
     git:
-      url: https://github.com/Starfallan/media-kit.git
+      url: https://github.com/Cici0225/media-kit.git
       path: media_kit_video
-      ref: native
+      ref: b77e909de7269405557180d91cb1d767cd8c891c
 
 dev_dependencies:
   flutter_test:
