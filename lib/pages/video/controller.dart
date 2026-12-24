@@ -1564,7 +1564,7 @@ class VideoDetailController extends GetxController
   Future<void> _loadFileSubtitles() async {
     final localEntry = entry;
     final localCid = cid.value;
-    await setSecondarySubtitle(0);
+    await setSecondarySubtitle(0, persist: false);
     final validSubs = <Subtitle>[
       ...?entry.subtitles?.whereType<LocalSubtitle>()
           .where((sub) => File(sub.path).existsSync()),
@@ -1661,7 +1661,7 @@ class VideoDetailController extends GetxController
     // 防御性兜底:主副不能同轨。正常路径下选择器已将副字幕所在轨置灰,
     // 此处仅防绕过 UI 的调用或面板打开期间的状态竞态;冲突时副字幕让位。
     if (index == vttSecondarySubtitlesIndex.value) {
-      await setSecondarySubtitle(0);
+      await setSecondarySubtitle(0, persist: false);
     }
 
     final subUri = await _resolveVttUri(index - 1);
@@ -1676,13 +1676,18 @@ class VideoDetailController extends GetxController
   // 副字幕(双语字幕):0 表示关闭,>0 对应 subtitles[index - 1]
   late final RxInt vttSecondarySubtitlesIndex = 0.obs;
 
-  Future<void> setSecondarySubtitle(int index) async {
+  /// [persist] 为 true 时记住副字幕语言选择(双语配置),下个视频自动恢复;
+  /// 内部清轨(切P/冲突让位)传 false,不抹掉用户偏好。
+  Future<void> setSecondarySubtitle(int index, {bool persist = true}) async {
     final player = plPlayerController.videoPlayerController;
 
     // index == 主字幕轨为防御性兜底(UI 已置灰该项),与 setSubtitle 的
     // 守卫同规则:冲突时副字幕让位,即视为关闭副字幕。
     if (index <= 0 || index == vttSubtitlesIndex.value) {
       vttSecondarySubtitlesIndex.value = 0;
+      if (persist && index <= 0) {
+        await setting.delete(SettingBoxKey.subtitleSecondaryLan);
+      }
       await player?.setSecondarySubtitleTrack(.no());
       return;
     }
@@ -1696,6 +1701,9 @@ class VideoDetailController extends GetxController
       SubtitleTrack(subUri, sub.lanDoc, sub.lan, uri: true),
     );
     vttSecondarySubtitlesIndex.value = index;
+    if (persist) {
+      await setting.put(SettingBoxKey.subtitleSecondaryLan, sub.lan);
+    }
   }
 
   /// 取 subtitles[subIdx] 的 VTT 播放地址(本地文件路径或 memory:// 数据),
@@ -1803,7 +1811,7 @@ class VideoDetailController extends GetxController
     vttSubtitles.clear();
     // 副字幕不跨 P/视频保留;同时清掉 mpv 的 secondary-sid 选项,
     // 避免残留选项与下个视频 sub-add 产生的轨道 id 冲突
-    await setSecondarySubtitle(0);
+    await setSecondarySubtitle(0, persist: false);
     if (!isCurrent()) return;
     if (plPlayerController.showViewPoints) {
       viewPointList.clear();
@@ -1886,6 +1894,14 @@ class VideoDetailController extends GetxController
     };
     if (!isClosed && cid.value == subtitleCid && identical(subtitles.firstOrNull, sub.firstOrNull)) {
       await setSubtitle(idx);
+      // 双语字幕:恢复上次副字幕语言(与主字幕同轨时跳过)
+      final secondaryLan = Pref.subtitleSecondaryLan;
+      if (secondaryLan != null && secondaryLan.isNotEmpty) {
+        final secondaryIdx = sub.indexWhere((e) => e.lan == secondaryLan);
+        if (secondaryIdx >= 0 && secondaryIdx + 1 != vttSubtitlesIndex.value) {
+          await setSecondarySubtitle(secondaryIdx + 1, persist: false);
+        }
+      }
     }
   }
 

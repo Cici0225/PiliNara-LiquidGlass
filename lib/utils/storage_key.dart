@@ -263,7 +263,8 @@ abstract final class SettingBoxKey {
       subtitleSecondaryFontScale = 'subtitleSecondaryFontScale',
       subtitleSecondaryFontScaleFS = 'subtitleSecondaryFontScaleFS',
       subtitleSecondaryFontWeight = 'subtitleSecondaryFontWeight',
-      subtitleSecondarySpacing = 'subtitleSecondarySpacing';
+      subtitleSecondarySpacing = 'subtitleSecondarySpacing',
+      subtitleSecondaryLan = 'subtitleSecondaryLan';
 
   static const String webdavUri = 'webdavUri',
       webdavUsername = 'webdavUsername',

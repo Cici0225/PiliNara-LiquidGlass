@@ -13,6 +13,7 @@ enum PlayerLayoutControl {
   viewPoints('章节', PlayerLayoutRegion.bottom),
   dmChart('高能进度条', PlayerLayoutRegion.bottom),
   superResolution('超分辨率', PlayerLayoutRegion.bottom),
+  frameInterpolation('补帧', PlayerLayoutRegion.bottom),
   episode('选集', PlayerLayoutRegion.bottom),
   fit('画面比例', PlayerLayoutRegion.bottom),
   aiTranslate('翻译', PlayerLayoutRegion.bottom),

@@ -468,6 +468,10 @@ abstract final class Pref {
         defaultValue: SubtitlePrefType.off.index,
       )];
 
+  /// 副字幕(双语)上次选择的语言代码,空表示未开启过/已关闭。
+  static String? get subtitleSecondaryLan =>
+      _setting.get(SettingBoxKey.subtitleSecondaryLan);
+
   static bool get useRelativeSlide =>
       _setting.get(SettingBoxKey.useRelativeSlide, defaultValue: false);
 

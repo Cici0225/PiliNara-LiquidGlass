@@ -873,8 +873,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         () {
           if (videoDetailController.subtitles.isNotEmpty) {
             final val = videoDetailController.vttSubtitlesIndex.value;
+            final secondaryVal =
+                videoDetailController.vttSecondarySubtitlesIndex.value;
             return StaticPopupMenuButton<int>(
-              tooltip: '字幕',
+              tooltip: val > 0 && secondaryVal > 0 ? '双语字幕' : '字幕',
               requestFocus: false,
               initialValue: val,
               color: Colors.black.withValues(alpha: 0.8),
@@ -927,14 +929,14 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               child: SizedBox(
                 width: widgetWidth,
                 height: 30,
-                child: val == 0
+                child: val == 0 && secondaryVal == 0
                     ? const Icon(
                         Icons.closed_caption_off_outlined,
                         size: 22,
                         color: Colors.white,
                       )
                     : const Icon(
-                        Icons.closed_caption_off_rounded,
+                        Icons.closed_caption_rounded,
                         size: 22,
                         color: Colors.white,
                       ),
