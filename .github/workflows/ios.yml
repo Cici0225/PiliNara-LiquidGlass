@@ -13,8 +13,12 @@ on:
 jobs:
   build-macos-app:
     name: Release IOS
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
+      - name: Select Xcode 26.3
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
+          xcodebuild -version
       - name: Checkout code
         uses: actions/checkout@v7
         with:
